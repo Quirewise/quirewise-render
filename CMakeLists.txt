@@ -132,15 +132,22 @@ if(BUILD_TESTING)
         else()
             set(QWR_CTEST_BUILD_TYPE "Debug")
         endif()
-        # The embedded Graphics install script may be generated later in this
-        # configure pass; pass the candidate path and let the script check it.
-        set(QWR_GRAPHICS_BINARY
-            "${CMAKE_CURRENT_BINARY_DIR}/quirewise-graphics")
+        # Graphics can be built by the parent project or embedded here.
+        # Only source targets own an install script in this build tree.
+        get_target_property(QWR_GRAPHICS_IMPORTED Quirewise::Graphics IMPORTED)
+        set(QWR_GRAPHICS_BINARY "")
+        set(QWR_GRAPHICS_CONFIG "")
+        if(QWR_GRAPHICS_IMPORTED)
+            set(QWR_GRAPHICS_CONFIG "${QuirewiseGraphics_DIR}")
+        else()
+            get_target_property(QWR_GRAPHICS_BINARY Quirewise::Graphics BINARY_DIR)
+        endif()
         add_test(NAME quirewise_render_install_consumer
             COMMAND ${CMAKE_COMMAND}
                 "-DQUIREWISE_RENDER_SOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}"
                 "-DQUIREWISE_RENDER_BINARY_DIR=${CMAKE_CURRENT_BINARY_DIR}"
                 "-DQUIREWISE_RENDER_GRAPHICS_BINARY_DIR=${QWR_GRAPHICS_BINARY}"
+                "-DQUIREWISE_RENDER_GRAPHICS_CONFIG_DIR=${QWR_GRAPHICS_CONFIG}"
                 "-DQUIREWISE_RENDER_BUILD_TYPE=${QWR_CTEST_BUILD_TYPE}"
                 "-DQUIREWISE_RENDER_GENERATOR=${CMAKE_GENERATOR}"
                 "-DQUIREWISE_RENDER_C_COMPILER=${CMAKE_C_COMPILER}"

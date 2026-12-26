@@ -13,7 +13,7 @@ endfunction()
 set(prefix "${QUIREWISE_RENDER_BINARY_DIR}/install-consumer/prefix")
 set(build "${QUIREWISE_RENDER_BINARY_DIR}/install-consumer/build")
 file(REMOVE_RECURSE "${prefix}" "${build}")
-if(DEFINED QUIREWISE_RENDER_GRAPHICS_BINARY_DIR AND
+if(QUIREWISE_RENDER_GRAPHICS_BINARY_DIR AND
    EXISTS "${QUIREWISE_RENDER_GRAPHICS_BINARY_DIR}/cmake_install.cmake")
     qwr_run("${CMAKE_COMMAND}" --install "${QUIREWISE_RENDER_GRAPHICS_BINARY_DIR}"
         --prefix "${prefix}" --config "${QUIREWISE_RENDER_BUILD_TYPE}")
@@ -37,6 +37,9 @@ endif()
 set(cmd "${CMAKE_COMMAND}" -S "${QUIREWISE_RENDER_SOURCE_DIR}/tests/install" -B "${build}"
     -G "${QUIREWISE_RENDER_GENERATOR}" "-DCMAKE_BUILD_TYPE=${QUIREWISE_RENDER_BUILD_TYPE}"
     "-DCMAKE_PREFIX_PATH=${prefix}")
+if(QUIREWISE_RENDER_GRAPHICS_CONFIG_DIR)
+    list(APPEND cmd "-DQuirewiseGraphics_DIR=${QUIREWISE_RENDER_GRAPHICS_CONFIG_DIR}")
+endif()
 if(QUIREWISE_RENDER_C_COMPILER)
     list(APPEND cmd "-DCMAKE_C_COMPILER=${QUIREWISE_RENDER_C_COMPILER}")
 endif()
