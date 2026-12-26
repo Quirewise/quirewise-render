@@ -1,0 +1,6 @@
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+find_dependency(QuirewiseGraphics CONFIG)
+include("${CMAKE_CURRENT_LIST_DIR}/QuirewiseRenderTargets.cmake")
+check_required_components(QuirewiseRender)
